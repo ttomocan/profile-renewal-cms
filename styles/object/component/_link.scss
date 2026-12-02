@@ -42,14 +42,3 @@
     }
   }
 }
-
-// カード内のテキスト下線も、通常のテキストリンクと同じ速さで切り替える。
-.result-card__detail-text {
-  transition: text-decoration-color 0.2s ease;
-}
-
-@include hover {
-  .result-card__link:hover:not(:focus-visible) .result-card__detail-text {
-    text-decoration-color: transparent;
-  }
-}

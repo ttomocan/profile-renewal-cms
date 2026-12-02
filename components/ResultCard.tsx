@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import styles from './ResultCard.module.scss';
 import ResultCategoryIcon from './ResultCategoryIcon';
 import Link from 'next/link';
 import { parseRoles, safeGetProjectType, safeGetCover, safeGetWorkType } from '@/lib/parse';
@@ -6,17 +7,30 @@ import { groupProjectTechnologies } from '@/lib/resultPresentation';
 import { createMetaDescription } from '@/lib/seo';
 import type { ResultItem } from '@/types/results';
 
+const WORK_TYPE_MODIFIERS = new Map([
+  ['side', 'side'],
+  ['work-type-side', 'side'],
+  ['freelance', 'freelance'],
+  ['work-type-freelance', 'freelance'],
+  ['personal', 'personal'],
+  ['未分類', 'unclassified'],
+]);
+
+export type ResultCardVariant = 'standard' | 'featured';
+
 interface ResultCardProps {
   result: ResultItem;
+  variant?: ResultCardVariant;
   disableLink?: boolean; // リンクを無効化するオプション
   showTechnologies?: boolean;
   eagerImage?: boolean;
 }
 
-export default function ResultCard({ result, disableLink = false, showTechnologies = true, eagerImage = false }: ResultCardProps) {
+export default function ResultCard({ result, disableLink = false, showTechnologies = true, eagerImage = false, variant = 'standard' }: ResultCardProps) {
   const { id, title, summary } = result;
 
   const workType = safeGetWorkType(result);
+  const workTypeModifier = WORK_TYPE_MODIFIERS.get(workType);
   const projectTypes = safeGetProjectType(result).split(' / ').map(type => type.trim()).filter((type, index, types) => type && types.indexOf(type) === index);
   const cover = safeGetCover(result, true); // 一覧ページではOGP画像を使用
   const roles = parseRoles(result);
@@ -38,7 +52,7 @@ export default function ResultCard({ result, disableLink = false, showTechnologi
       </div>
       <div className="result-card__content">
         <div className="result-card__meta">
-          <span className={`result-card__work-type work-type-${workType}`}>{workType}</span>
+          <span className={`result-card__work-type${workTypeModifier ? ` result-card__work-type--${workTypeModifier}` : ''}`}>{workType}</span>
           {projectTypes.map(projectType => (
             <span className="result-card__category" key={projectType}>
               <ResultCategoryIcon category={projectType} />
@@ -62,7 +76,7 @@ export default function ResultCard({ result, disableLink = false, showTechnologi
   );
 
   return (
-    <article className={`result-card${eagerImage ? '' : ' fadeUpTrigger'}`}>
+    <article className={`result-card ${styles['result-card']} ${styles[`result-card--${variant}`]}${eagerImage ? '' : ' fadeUpTrigger'}`}>
       {disableLink ? (
         <div className="result-card__link">{cardContent}</div>
       ) : (
