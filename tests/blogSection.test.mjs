@@ -34,7 +34,7 @@ test('Aboutは確定2リンクのみ削除し、個人開発の本文といろ�
   assert.doesNotMatch(html, /個人開発・ブログの活動記録を読む|自主運営のWordPress実績を見る/);
   assert.match(html, /個人開発・発信活動/);
   assert.match(html, /色をクイズで覚える個人開発のWebアプリです。/);
-  const related = html.match(/<div class="about-related-links fadeUpTrigger">([\s\S]*?)<\/div>/)?.[1];
+  const related = html.match(/<div class="p-about__related-links fadeUpTrigger">([\s\S]*?)<\/div>/)?.[1];
   assert.ok(related);
   assert.equal((related.match(/<a\b/g) || []).length, 1);
   assert.match(related, /href="\/diary\/iropon-release\/?"/);

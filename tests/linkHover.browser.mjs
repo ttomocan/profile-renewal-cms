@@ -11,6 +11,7 @@ const css = [
   'styles/pages/skill.scss',
   'styles/pages/result.scss',
 ].map(file => sass.compile(file, { logger: sass.Logger.silent }).css).join('\n')
+  + '\n' + sass.compile('components/ResultCard.module.scss').css.replace(/:global\(([^)]+)\)/g, '$1')
   + '\n' + readFileSync('app/_components/WordPressWork/index.module.css', 'utf8')
   + '\n' + readFileSync('app/_components/Article/index.module.css', 'utf8');
 
@@ -20,19 +21,19 @@ const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8">
 body{padding:24px;display:block}main{max-width:660px}section{margin:16px 0}
 .p-top-hero__profile-link{background:#18110d}
 .result-card__link{display:block}
-</style></head><body class="about skill"><main>
+</style></head><body class="about skill"><main class="p-about">
 <section class="links c-text-links">
 <a id="wordpress" class="c-link-external" href="#destination" target="_blank" rel="noopener noreferrer">ともきゃんのボイトレ生活を見る</a>
 <a id="blog" class="c-link-external" href="#destination">ブログデザインマニアを見る</a>
 </section>
 <section><a id="hero" class="p-top-hero__profile-link" href="#destination">プロフィール・経歴を見る</a></section>
-<section class="about-related-links"><a id="about" class="c-text-link" href="#destination">関連する取り組みを見る</a></section>
+<section class="p-about__related-links"><a id="about" class="c-text-link" href="#destination">関連する取り組みを見る</a></section>
 <section><a id="skill" class="programming__related-link" href="#destination">関連する実績を見る</a></section>
 <section class="result-related-links"><a id="result" href="#destination">関連ページを見る</a></section>
 <section class="content c-text-links"><p><a id="article" href="#destination">折り返して表示する本文リンク。長いリンクでも文字と各行の下線が崩れず、下線だけがなめらかに消えることを確認します。</a></p></section>
 <section class="p-form__agree"><a id="privacy" href="#destination">プライバシーポリシー</a></section>
 <section><a id="utility" class="u-text-link" href="#destination">共通テキストリンク</a></section>
-<section><a id="card" class="result-card__link" href="#destination"><span id="card-text" class="result-card__detail-text">この制作実績を見る</span></a></section>
+<section><div class="result-card result-card--standard"><a id="card" class="result-card__link" href="#destination"><span id="card-text" class="result-card__detail-text">この制作実績を見る</span></a></div></section>
 <section><a id="button" class="c-button__link" href="#destination">ボタン</a></section>
 <section class="tableOfContents"><a id="toc" href="#destination">目次リンク</a></section>
 <div id="destination" tabindex="-1">移動先</div></main></body></html>`;

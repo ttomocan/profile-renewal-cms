@@ -65,7 +65,7 @@ test('問い合わせ種別はlegendで名前が付いたネイティブfieldset
 test('日記と実績の一覧カードは親のクリッピング内に高コントラストのfocus枠を表示する', () => {
   for (const [file, selector] of [
     ['app/_components/DiaryList/index.module.css', '.link:focus-visible'],
-    ['styles/pages/result.scss', '.result-card__link:focus-visible'],
+    ['components/ResultCard.module.scss', '.result-card :global(.result-card__link):focus-visible'],
   ]) {
     const values = style(file, selector);
     assert.ok(Number.parseFloat(values['outline-offset']) < 0, `${selector}: outline must be inside the card`);
@@ -84,10 +84,10 @@ test('フッターは白文字4.5:1とfocus枠3:1以上を確保する', () => {
   assert.ok(contrast(outline.match(/#[a-f0-9]{6}/i)[0], background) >= 3);
 });
 test('日記検索ボタンは通常とhoverで文字4.5:1以上', () => {
-  const file = 'app/_components/SearchField/index.module.css';
+  const file = 'app/_components/DiaryFilterControls.module.css';
   const normal = style(file, '.submitButton');
   for (const values of [normal, { ...normal, ...style(file, '.submitButton:hover') }]) {
-    assert.ok(contrast(values.background, values.color === 'white' ? '#ffffff' : values.color) >= 4.5);
+    assert.ok(contrast(values.background, ['white', '#fff'].includes(values.color) ? '#ffffff' : values.color) >= 4.5);
   }
 });
 test('本文系テキストリンクは通常時とfocusの下線、通常・hoverの文字4.5:1以上を保つ', () => {

@@ -98,7 +98,7 @@ export default async function Home() {
           </div>
           {resultsData.contents.length > 0 && (
             <div className="p-top-results__list fadeUpTrigger">
-              <ResultsSlider results={selectFeaturedResults(resultsData.contents)} />
+              <ResultsSlider results={selectFeaturedResults(resultsData.contents)} variant="featured" />
             </div>
           )}
           <div className="p-top-results__button fadeUpTrigger">

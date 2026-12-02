@@ -7,6 +7,9 @@ import { createDiaryHarness } from './helpers/diaryPageHarness.mjs';
 test('プロフィールの本文コンテナはPC幅だけ共通の広い幅にそろえる', async () => {
   const harness = createDiaryHarness({});
   const html = await harness.render(harness.load('app/about/page.tsx').default());
+  const layout = harness.load('app/about/layout.tsx').default;
+  const serverMarkup = await harness.render(layout({ children: null }));
+  assert.match(serverMarkup, /<main[^>]*id="main"[^>]*class="p-about"/);
   const sections = [...html.matchAll(/<section class="([^"]+)"/g)].map(([, classes]) => classes);
   assert.equal(sections.length, 7);
   assert.ok(sections.every(classes => classes.split(' ').includes('inner')));
@@ -24,11 +27,11 @@ test('プロフィールの本文コンテナはPC幅だけ共通の広い幅に
   const wide = find(common, '.inner', 'max-width')[0][0];
   const narrow = find(common, '.inner.inner-s', 'max-width')[0][0];
   assert.notEqual(narrow, wide);
-  assert.deepEqual(find(about, '.about main > section.inner.inner-s', 'max-width'), [[wide, '(min-width: 1041px)']]);
+  assert.deepEqual(find(about, '.p-about > section.inner.inner-s', 'max-width'), [[wide, '(min-width: 1041px)']]);
   const notes = [
-    '.about .greeting__detail',
-    '.about .about-section--compact > .about-section-copy',
-    '.about .work-style[aria-labelledby=about-contact-heading] > .about-section-copy',
+    '.p-about .p-about__intro-copy',
+    '.p-about .p-about__section--compact > .p-about__copy',
+    '.p-about .p-about__section--contact > .p-about__copy',
   ];
   let proseRuleFound = false;
   about.walkRules((rule) => {
@@ -39,5 +42,5 @@ test('プロフィールの本文コンテナはPC幅だけ共通の広い幅に
     assert.equal(rule.nodes.find(d => d.prop === 'width')?.value, '100%');
   });
   assert.ok(proseRuleFound);
-  assert.equal(find(about, '.about .profile__cont', 'max-width').length, 0);
+  assert.equal(find(about, '.p-about .p-about__profile-body', 'max-width').length, 0);
 });

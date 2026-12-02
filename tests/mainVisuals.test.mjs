@@ -55,6 +55,7 @@ async function loadHome() {
     compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
   }).outputText;
   const localRequire = (id) => {
+    if (id.endsWith('.module.scss')) return { __esModule: true, default: { 'result-card': 'test-result-card', 'result-card--standard': 'test-result-card--standard', 'result-card--featured': 'test-result-card--featured' } };
     if (id.endsWith('.scss')) return {};
     if (id === '@/app/_libs/microcms') {
       const empty = async () => ({ contents: [], totalCount: 0, offset: 0, limit: 6 });

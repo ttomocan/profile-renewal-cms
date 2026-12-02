@@ -5,39 +5,32 @@
 /* =============================== */
 /* ともきゃんはこんな人
 ================================== */
-.about {
-  .greeting {
-    padding-bottom: 80px;
-    &__cont {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 30px;
-      @include mq('sp') {
-        flex-direction: column;
-      }
-    }
-    &__image {
-      flex: 0 0 150px;
-      text-align: center;
-      img {
-        border: 1px solid var(--color-border);
-        border-radius: 50%;
-      }
-    }
-    &__occupation {
-      font-size: 13px;
-      white-space: nowrap;
-    }
-    &__detail {
-      &__sign {
-        margin-top: 20px;
-        text-align: right;
-      }
+.p-about {
+  .p-about__section--intro { padding-bottom: 80px; }
+
+  .p-about__intro-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 30px;
+  }
+
+  .p-about__intro-image {
+    flex: 0 0 150px;
+    text-align: center;
+
+    img {
+      border: 1px solid var(--color-border);
+      border-radius: 50%;
     }
   }
 
-  .about-section--compact {
+  .p-about__intro-signature {
+    margin-top: 20px;
+    text-align: right;
+  }
+
+  .p-about__section--compact {
     &:not(:is(.pagetitle, :last-of-type)) { padding-bottom: 56px; }
 
     .c-heading-lv2 {
@@ -63,51 +56,45 @@
     }
   }
 
-  .about-facts {
+  .p-about__facts {
     display: grid;
     gap: 20px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     margin-bottom: 30px;
+  }
 
-    &__item {
-      background: #ffffff;
-      border: 1px solid var(--color-border);
-      border-radius: $radiusStandard;
-      padding: 18px;
-      text-align: center;
+  .p-about__fact {
+    background: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: $radiusStandard;
+    padding: 18px;
+    text-align: center;
 
-      dt {
-        color: #666666;
-        font-size: 14px;
-      }
+    dt {
+      color: #666666;
+      font-size: 14px;
+    }
 
-      dd {
-        color: $mainC;
-        font-size: 22px;
-        font-weight: 700;
-      }
+    dd {
+      color: $mainC;
+      font-size: 22px;
+      font-weight: 700;
     }
   }
 
-  .about-count-note {
-    color: #666666;
-    font-size: 14px;
-    margin: -12px 0 24px;
-  }
-
-  .about-section-copy {
+  .p-about__copy {
     display: grid;
     gap: 16px;
     font-size: 16px;
     line-height: 1.9;
   }
 
-  .about-link {
+  .p-about__cta {
     margin-top: 30px;
     text-align: center;
   }
 
-  .about-cards {
+  .p-about__strength-list {
     display: grid;
     gap: 20px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -127,31 +114,31 @@
     }
   }
 
-  .about-career {
+  .p-about__career {
     margin-top: 32px;
     text-align: left;
 
     h3 { font-size: 18px; }
-
-    &__note {
-      color: #666666;
-      font-size: 14px;
-      margin: 4px 0 16px;
-    }
-
-    &__list > div {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 8px 24px;
-      border-top: 1px solid #d8c8bc;
-      padding: 16px 0;
-
-      dt { font-size: 15px; }
-      dd { font-weight: 700; }
-    }
   }
 
-  .about-qualifications {
+  .p-about__career-note {
+    color: #666666;
+    font-size: 14px;
+    margin: 4px 0 16px;
+  }
+
+  .p-about__career-list > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 24px;
+    border-top: 1px solid #d8c8bc;
+    padding: 16px 0;
+
+    dt { font-size: 15px; }
+    dd { font-weight: 700; }
+  }
+
+  .p-about__qualifications {
     border-top: 1px solid #d8c8bc;
     margin-top: 28px;
     padding-top: 24px;
@@ -169,40 +156,40 @@
     li::marker { color: $mainC; }
   }
 
-  .about-related-links {
+  .p-about__related-links {
     display: grid;
     gap: 10px;
     margin-top: 24px;
   }
 
   @include mq(pc) {
-    main > section.inner.inner-s {
+    > section.inner.inner-s {
       max-width: calc(#{$inner} + 40px);
     }
 
-    .greeting__detail,
-    .about-section--compact > .about-section-copy,
-    .work-style[aria-labelledby=about-contact-heading] > .about-section-copy {
+    .p-about__intro-copy,
+    .p-about__section--compact > .p-about__copy,
+    .p-about__section--contact > .p-about__copy {
       // Left-align editorial copy with its compact heading without lengthening its lines.
       max-width: $innerSmall;
       width: 100%;
     }
 
-    .greeting__detail,
-    .work-style[aria-labelledby=about-contact-heading] > .about-section-copy {
+    .p-about__intro-copy,
+    .p-about__section--contact > .p-about__copy {
       margin-inline: auto;
     }
   }
 
   @include mq(sp) {
-    .about-career__list > div,
-    .about-qualifications ul,
-    .about-facts,
-    .about-cards {
+    .p-about__career-list > div,
+    .p-about__qualifications ul,
+    .p-about__facts,
+    .p-about__strength-list {
       grid-template-columns: 1fr;
     }
 
-    .about-link .c-button__link {
+    .p-about__cta .c-button__link {
       min-width: 0;
       width: 100%;
     }

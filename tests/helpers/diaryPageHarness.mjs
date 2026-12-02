@@ -38,6 +38,7 @@ export function createDiaryHarness(cms) {
       compilerOptions: { target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
     }).outputText;
     const localRequire = id => {
+      if (id.endsWith('.module.scss')) return { __esModule: true, default: { 'result-card': 'test-result-card', 'result-card--standard': 'test-result-card--standard', 'result-card--featured': 'test-result-card--featured' } };
       if (id.endsWith('.scss')) return {};
       if (id.endsWith('.module.css')) {
         const file = path.resolve(path.dirname(filename), id);

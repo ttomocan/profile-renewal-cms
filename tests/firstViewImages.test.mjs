@@ -78,7 +78,7 @@ test('Aboutの最初の写真は遅延取得や透明な登場待ちをしない
   assert.equal(loading(photo), 'eager');
   assert.match(photo, /fetchPriority="low"/);
   assert.doesNotMatch(html, /<link[^>]+as="image"[^>]*img_tomocan/);
-  assert.match(html, /class="greeting__image"/);
+  assert.match(html, /class="p-about__intro-image"/);
 });
 
 test('記事詳細は共通バナーを先読みし、アイキャッチを低優先度、本文画像を遅延取得にする', async () => {
@@ -134,8 +134,8 @@ test('実績一覧だけ初期行の表示制御を有効にし、先頭以外�
   const html = await render('app/result/_components/ResultArchive.tsx', { currentPage: 2, resultsData: { contents, totalCount: 24, offset: 12, limit: 12 } });
   assert.deepEqual(images(html).filter(img => img.includes('/img/project-')).map(loading), ['eager', 'lazy', 'lazy']);
   assert.match(html, /class="results-grid results-grid--archive"/);
-  assert.match(html, /<article class="result-card">/);
-  assert.match(html, /<article class="result-card fadeUpTrigger">/);
+  assert.match(html, /<article class="result-card test-result-card test-result-card--standard">/);
+  assert.match(html, /<article class="result-card test-result-card test-result-card--standard fadeUpTrigger">/);
   const card = await render('components/ResultCard.tsx', { result: contents[0] });
   assert.equal(loading(images(card)[0]), 'lazy');
 });

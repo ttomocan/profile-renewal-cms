@@ -1,39 +1,29 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# ともきゃんのプロフィールサイト
 
-## Getting Started
+Web制作の実績、担当領域、プロフィール、開発日記を掲載するポートフォリオです。Next.js App Router・TypeScriptで実装し、制作実績と日記はmicroCMSで管理しています。
 
-First, run the development server:
+## 設計と実装
+
+- [CSS設計と回帰テスト](docs/css-architecture.md): 共通SCSS・ページ固有のレイアウト・CSS Modulesの分担、BEMの命名規則、初回描画のズレをなくした経緯。
+- [制作実績のデータ設計](README-results.md): microCMSで管理する実績の項目と表示。
+- [パフォーマンス検証](scripts/performance/README.md): 固定CMSデータを使った修正前後の比較方法。
+
+## ローカル開発
+
+Node.js 24を使用します。実データで起動する場合は、`.env.local` に `MICROCMS_SERVICE_DOMAIN` と `MICROCMS_API_KEY` を設定します。キーはコミットしません。実データに接続せず検証する場合は、上記のパフォーマンス検証にあるCMSの固定データを使えます。
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+[http://localhost:3000](http://localhost:3000) で確認できます。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+```bash
+npm test
+npm run lint
+npm run typecheck
+```
 
 ## SEO・Core Web Vitalsの検証
 
@@ -43,7 +33,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/deploym
 npm run lint
 npm run typecheck
 npm run build
-npm run start
+npx next start
 ```
 
 Chrome DevToolsのLighthouseで、トップ、`/result/`、実績詳細、`/diary/`、記事詳細、`/contact/`をPC・モバイルの両方で確認してください。CLIを使う場合は、別ターミナルで次のように実行できます。

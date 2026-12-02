@@ -15,6 +15,7 @@ export function loadPage(relativePath, cms) {
       compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
     }).outputText;
     const localRequire = id => {
+      if (id.endsWith('.module.scss')) return { __esModule: true, default: { 'result-card': 'test-result-card', 'result-card--standard': 'test-result-card--standard', 'result-card--featured': 'test-result-card--featured' } };
       if (id.endsWith('.scss') || id.startsWith('@splidejs/splide/css/')) return {};
       if (id === '@/app/_libs/microcms') return cms;
       // このテストでは実績本文とメタ情報を確認し、共通ナビゲーションは対象外。

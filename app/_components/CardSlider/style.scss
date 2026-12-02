@@ -210,7 +210,7 @@
   }
 
   /* Keep card focus inside the clipped track and clear of overlaid arrows. */
-  :is(.result-card__link, .diary-card__link):focus-visible {
+  .diary-card__link:focus-visible {
     outline: 3px solid #69300b;
     outline-offset: -4px;
   }
@@ -229,7 +229,7 @@
     }
   }
   .splide__slide { min-width: 0; }
-  :is(.result-card__link, .diary-card__link):focus-visible {
+  .diary-card__link:focus-visible {
     outline: 3px solid #69300b;
     outline-offset: -4px;
   }
