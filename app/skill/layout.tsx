@@ -31,7 +31,7 @@ export default function RootLayout({ children }: Props) {
       <Breadcrumb items={breadcrumbItems} />
       <BreadcrumbListJsonLd items={breadcrumbItems} />
       <main id="main" tabIndex={-1}>{children}</main>
-      <Blog variant="skill" />
+      <Blog />
     </>
   );
 }
