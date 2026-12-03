@@ -60,7 +60,7 @@ export default function ResultArchive({ currentPage, resultsData, personalResult
           )}
           {personalResult && (
             <section className="result-detail__section" aria-labelledby="personal-project-heading">
-              <h2 id="personal-project-heading" className="result-detail__section-title">個人開発</h2>
+              <h2 id="personal-project-heading" className="result-detail__section-title fadeUpTrigger">個人開発</h2>
               <div className="results-grid results-grid--personal"><ResultCard result={personalResult} showTechnologies={false} /></div>
             </section>
           )}
