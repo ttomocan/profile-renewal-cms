@@ -57,6 +57,16 @@ main#main {
   }
 }
 
+.l-header__sns__item.--note {
+  transition: opacity 0.2s ease;
+
+  @include hover {
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}
+
 .l-header-spacer {
   height: 100px;
 }
