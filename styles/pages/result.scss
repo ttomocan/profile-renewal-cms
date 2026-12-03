@@ -133,7 +133,7 @@ $result-grid-min-gap: 20px;
 
 .results-grid {
   display: grid;
-  margin-bottom: 50px;
+  margin-bottom: clamp(60px, 15vw, 80px);
   grid-template-columns: repeat(auto-fit, minmax($result-grid-min-track, 1fr));
   gap: clamp($result-grid-min-gap, 2vw, 30px);
 
