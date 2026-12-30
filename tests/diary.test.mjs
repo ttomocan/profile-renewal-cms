@@ -91,7 +91,7 @@ for (const technical of [false, true]) {
     assert.deepEqual(calls, [{ limit: 4, filters: 'category[equals]activity' }]);
     assert.match(html, /同じカテゴリーの関連記事/);
     assert.match(html, /aria-label="同じカテゴリーの関連記事"/);
-    assert.match(html, /class="splide card-slider diary-slider-wrapper"/);
+    assert.doesNotMatch(html, /splide|diary-slider-wrapper/);
     assert.doesNotMatch(html, /related-pages-heading/);
     assert.match(html, /CMSの本文/);
     for (const item of relatedArticles) assert.ok(hrefs(html).includes(`/diary/${item.id}`));
@@ -113,27 +113,59 @@ test('関連記事が1件だけなら本文・カテゴリ条件と通常カー�
   const h = createDiaryHarness({ getBlogDetail: async () => current, getBlogList: async () => ({ contents: [current, related] }) });
   const html = await h.render(await h.load('app/diary/[slug]/page.tsx').default({ params: Promise.resolve({ slug: current.id }), searchParams: Promise.resolve({}) }));
   assert.match(html, /同じカテゴリーの関連記事/);
-  assert.match(html, /class="card-slider--static diary-slider-wrapper"/);
+  assert.match(html, /<ul class="[^"]+-cards" aria-label="同じカテゴリーの関連記事">/);
   assert.doesNotMatch(html, /splide__arrows|splide__track/);
   assert.ok(hrefs(html).includes('/diary/only-related'));
   assert.match(html, /CMSの本文/);
 });
 
-test('日記詳細の関連記事だけPC幅で記事の内幅まで広げ、従来の余白を保つ', async () => {
+test('詳細は本文、著者、静的な関連記事の順で表示し、パンくずの末尾は構造化データにのみ残す', async () => {
   const current = article('current', '現在の記事');
   const h = createDiaryHarness({ getBlogDetail: async () => current, getBlogList: async () => ({ contents: [current, ...relatedArticles] }) });
   const html = await h.render(await h.load('app/diary/[slug]/page.tsx').default({ params: Promise.resolve({ slug: current.id }), searchParams: Promise.resolve({}) }));
-  assert.match(html, /<article class="inner">[\s\S]*?CMSの本文[\s\S]*?<section class="[^"]+-related" aria-labelledby="related-articles-heading">/);
+  assert.match(html, /<main id="main"[^>]+>[\s\S]*CMSの本文[\s\S]*この記事を書いた人[\s\S]*related-articles-heading/);
+  const nav = html.match(/<nav[^>]+aria-label="パンくずリスト"[\s\S]*?<\/nav>/)[0];
+  assert.deepEqual(hrefs(nav), ['', '/diary']);
+  assert.match(html, /BreadcrumbList.*"position":3.*現在の記事/);
+  assert.doesNotMatch(html, /pagetitle|l-blog-area|splide/);
+  for (const url of ['/about', '/result', 'https://www.newagevoice.com', 'https://www.blogdesign-mania.com']) {
+    assert.ok(hrefs(html).includes(url));
+  }
 
   const css = postcss.parse(readFileSync('app/diary/[slug]/page.module.css', 'utf8'));
-  const declarations = [];
-  css.walkRules('.related', rule => {
-    const media = rule.parent.type === 'atrule' ? rule.parent.params : null;
-    rule.walkDecls(decl => declarations.push([media, decl.prop, decl.value]));
-  });
-  assert.deepEqual(declarations, [
-    [null, 'margin', '64px auto 0'],
-    [null, 'max-width', '720px'],
-    ['(min-width: 1041px)', 'max-width', 'none'],
-  ]);
+  const columns = [];
+  css.walkRules('.cards', rule => rule.walkDecls('grid-template-columns', decl => columns.push(decl.value)));
+  assert.deepEqual(columns, ['repeat(3, minmax(0, 1fr))', 'minmax(0, 1fr)']);
+});
+
+test('目次は0〜1件で非表示、2〜4件で全表示、5件以上で先頭3件を残す', async () => {
+  const h = fixture();
+  const Article = h.load('app/_components/Article/index.tsx').default;
+  for (const count of [0, 1, 2, 3, 4, 5, 10]) {
+    const content = '<p>導入</p>' + Array.from({ length: count }, (_, i) =>
+      i === 3 ? '<h3 id="child">小見出し</h3>' : `<h2>見出し${i}</h2>`).join('');
+    const html = await h.render(Article({ data: { ...lifestyle, content } }));
+    assert.equal(html.includes('table-of-contents-title'), count >= 2);
+    assert.equal(html.includes('<details>'), count >= 5);
+    assert.equal((html.split('<details>')[0].match(/href="#/g) || []).length, count < 2 ? 0 : count < 5 ? count : 3);
+    if (count >= 5) {
+      assert.ok(html.includes(`残り${count - 3}項目を表示する`));
+      assert.match(html, /<details>[\s\S]*href="#child"[\s\S]*03\.1[\s\S]*04<\/span>/);
+    }
+  }
+});
+
+test('読了時間はHTML属性や空白を除外し、更新日は日本時間で翌日以降の改訂のみ表示する', async () => {
+  const h = fixture();
+  const { readingMinutes } = h.load('lib/readingTime.ts');
+  assert.equal(readingMinutes('<img alt="a > b"> <!-- 非表示 -->&nbsp;'), 0);
+  assert.equal(readingMinutes(`<p>${'あ'.repeat(499)}&amp;</p>`), 1);
+  assert.equal(readingMinutes('あ'.repeat(501)), 2);
+  const Article = h.load('app/_components/Article/index.tsx').default;
+  for (const [revisedAt, visible] of [[undefined, false], ['2025-10-21T14:59Z', false], ['2025-10-21T15:00Z', true]]) {
+    const html = await h.render(Article({ data: { ...lifestyle, revisedAt, updatedAt: '2026-01-01', description: ' ' } }));
+    assert.equal(html.includes('更新 '), visible);
+    assert.doesNotMatch(html, /-description"|<img/);
+    assert.match(html, /約1分で読めます/);
+  }
 });

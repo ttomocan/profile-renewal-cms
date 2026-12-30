@@ -24,3 +24,15 @@
 .tag:hover {
   background: #e85d04;
 }
+
+.tag.subtle {
+  color: #893a05;
+  background: #fff0e3;
+  white-space: normal;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+a:is(:hover, :focus-visible) .subtle {
+  background: #ffdfc3;
+}

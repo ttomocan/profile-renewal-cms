@@ -8,7 +8,10 @@ import BlogPostJsonLd from '@/app/_components/BlogPostJsonLd';
 import BreadcrumbListJsonLd from '@/app/_components/BreadcrumbListJsonLd';
 import { createMetadata } from '@/lib/seo';
 import { getBlogSeoDescription, getBlogSeoTitle } from '@/lib/contentSeo';
-import DiarySlider from '@/app/_components/DiarySlider';
+import Image from 'next/image';
+import Category from '@/app/_components/Category';
+import Date from '@/app/_components/Date';
+import Author from './Author';
 import styles from './page.module.css';
 
 type Props = {
@@ -49,15 +52,38 @@ export default async function Page({ params, searchParams }: Props) {
   ];
 
   return (
-    <>
-      <Breadcrumb items={breadcrumbItems} />
-      <article className="inner">
+    <main id="main" tabIndex={-1} className={styles.main}>
+      <Breadcrumb items={breadcrumbItems.slice(0, 2)} compact />
+      <article className={styles.detail}>
         <Article data={data} />
+        <Author />
 
         {relatedArticles.length > 0 && (
           <section className={styles.related} aria-labelledby="related-articles-heading">
             <h2 id="related-articles-heading">同じカテゴリーの関連記事</h2>
-            <DiarySlider blog={relatedArticles} label="同じカテゴリーの関連記事" />
+            <ul className={styles.cards} aria-label="同じカテゴリーの関連記事">
+              {relatedArticles.map(article => (
+                <li key={article.id}>
+                  <Link className={styles.card} href={`/diary/${article.id}/`} aria-label={`記事「${article.title}」を読む`}>
+                    <div className={styles.picture}>
+                      <Image
+                        src={article.thumbnail?.url || '/img/common/ogp.png'}
+                        alt=""
+                        fill
+                        sizes="(max-width: 767px) 112px, (max-width: 1079px) 31vw, 331px"
+                      />
+                    </div>
+                    <div className={styles.info}>
+                      <h3>{article.title}</h3>
+                      <div className={styles.meta}>
+                        <Category category={article.category} subtle />
+                        <Date date={article.publishedAt ?? article.createdAt} />
+                      </div>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 
@@ -69,6 +95,6 @@ export default async function Page({ params, searchParams }: Props) {
       </article>
       <BlogPostJsonLd blog={data} url={pageUrl} />
       <BreadcrumbListJsonLd items={breadcrumbItems} />
-    </>
+    </main>
   );
 }

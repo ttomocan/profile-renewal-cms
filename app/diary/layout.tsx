@@ -1,7 +1,5 @@
 import './globals.css';
-import PageTitle from '@/app/_components/PageTitle';
 import type { Metadata } from 'next';
-import Blog from '@/app/_components/Blog';
 import { createMetadata } from '@/lib/seo';
 
 // メタデータの定数
@@ -21,11 +19,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <PageTitle title="Diary" sub="ともきゃん日記" isHeading={false} />
-      <main id="main" tabIndex={-1}>{children}</main>
-      <Blog />
-    </>
-  );
+  return children;
 }

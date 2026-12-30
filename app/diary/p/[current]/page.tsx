@@ -1,3 +1,4 @@
+import DiaryArchive from '@/app/_components/DiaryArchive';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
@@ -69,7 +70,7 @@ export default async function Page({ params }: Props) {
   ];
 
   return (
-    <>
+    <DiaryArchive>
       <Breadcrumb items={breadcrumbItems} />
       <section className="inner">
         <h1 className="diary-archive-title">活動記録の記事一覧（{current}ページ目）</h1>
@@ -79,6 +80,6 @@ export default async function Page({ params }: Props) {
         </Suspense>
       </section>
       <BreadcrumbListJsonLd items={breadcrumbItems} />
-    </>
+    </DiaryArchive>
   );
 }

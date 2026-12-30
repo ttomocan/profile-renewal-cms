@@ -182,3 +182,37 @@
 .item:nth-child(3) { animation-delay: 0.3s; }
 .item:nth-child(4) { animation-delay: 0.4s; }
 .item:nth-child(5) { animation-delay: 0.5s; }
+
+.compact .list {
+  max-width: 1040px;
+  margin-inline: auto;
+  padding: 12px 0 16px;
+  overflow: visible;
+  white-space: normal;
+  animation: none;
+}
+
+.compact .item {
+  animation: none;
+  opacity: 1;
+}
+
+.compact .item:last-child {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-weight: 500;
+}
+
+.compact .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -6px;
+}
+
+.compact .link:is(:hover, :focus-visible) {
+  color: #69300b;
+  text-decoration: underline;
+  outline-color: #69300b;
+}

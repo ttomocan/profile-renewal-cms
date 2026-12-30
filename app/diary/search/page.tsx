@@ -1,3 +1,4 @@
+import DiaryArchive from '@/app/_components/DiaryArchive';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getBlogList } from '@/app/_libs/microcms';
@@ -64,7 +65,7 @@ export default async function Page({ searchParams }: Props) {
   ];
 
   return (
-    <>
+    <DiaryArchive>
       <Breadcrumb items={breadcrumbItems} />
       <section className="inner">
         <h1 className={styles.title}>{query ? `「${query}」の検索結果` : 'ともきゃん日記の記事検索'}</h1>
@@ -75,6 +76,6 @@ export default async function Page({ searchParams }: Props) {
         </Suspense>
       </section>
       <BreadcrumbListJsonLd items={breadcrumbItems} />
-    </>
+    </DiaryArchive>
   );
 }

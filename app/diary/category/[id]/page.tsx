@@ -1,3 +1,4 @@
+import DiaryArchive from '@/app/_components/DiaryArchive';
 import { getCategoryDetail, getBlogList } from '@/app/_libs/microcms';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -54,7 +55,7 @@ export default async function Page({ params }: Props) {
   ];
 
   return (
-    <>
+    <DiaryArchive>
       <Breadcrumb items={breadcrumbItems} />
       <section className="inner">
         <h1 className={styles.category_title}>
@@ -65,6 +66,6 @@ export default async function Page({ params }: Props) {
         <Pagination totalCount={totalCount} basePath={`/diary/category/${category.id}`} />
       </section>
       <BreadcrumbListJsonLd items={breadcrumbItems} />
-    </>
+    </DiaryArchive>
   );
 }

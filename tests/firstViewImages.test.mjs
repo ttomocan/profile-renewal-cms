@@ -81,7 +81,7 @@ test('Aboutの最初の写真は遅延取得や透明な登場待ちをしない
   assert.match(html, /class="p-about__intro-image"/);
 });
 
-test('記事詳細は共通バナーを先読みし、アイキャッチを低優先度、本文画像を遅延取得にする', async () => {
+test('記事詳細は共通バナーを含めず、アイキャッチを高優先度、本文画像を遅延取得にする', async () => {
   const data = {
     ...blogs[0],
     content: '<p><img src="/img/inline.jpg" width="840" height="472" alt="図"></p>'
@@ -93,11 +93,11 @@ test('記事詳細は共通バナーを先読みし、アイキャッチを低�
   const banner = tags.find(img => img.includes('/img/pages/diary/img_hero.webp'));
   const thumbnail = tags.find(img => img.includes('/img/article-1.jpg'));
   const inline = tags.find(img => img.includes('/img/inline.jpg'));
-  assert.notEqual(loading(banner), 'lazy');
-  assert.match(html, /<link[^>]+as="image"[^>]+img_hero/);
-  assert.doesNotMatch(html, /<link[^>]+as="image"[^>]+article-1/);
+  assert.equal(banner, undefined);
+  assert.doesNotMatch(html, /<link[^>]+as="image"[^>]+img_hero/);
+  assert.match(html, /<link[^>]+as="image"[^>]+article-1/);
   assert.equal(loading(thumbnail), 'eager');
-  assert.match(thumbnail, /fetchPriority="low"/);
+  assert.match(thumbnail, /fetchPriority="high"/);
   assert.match(thumbnail, /sizes="\(max-width: 880px\) calc\(100vw - 40px\), 840px"/);
   assert.equal(loading(inline), 'lazy');
   assert.match(inline, /width="840" height="472" alt="図"/);

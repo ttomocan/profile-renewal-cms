@@ -32,15 +32,21 @@ server.stdout.on('data',b=>logs.push(b.toString()));server.stderr.on('data',b=>l
 let browser;const checks=[];
 try{
  for(let i=0;i<90;i++){try{if((await fetch(`http://127.0.0.1:${port}/diary/3`,{signal:AbortSignal.timeout(15000)})).ok)break;}catch{}await new Promise(r=>setTimeout(r,500));}
- browser=await chromium.launch({channel:'chrome',headless:true});
+ browser=await chromium.launch(process.env.BROWSER_EXECUTABLE ? {executablePath:process.env.BROWSER_EXECUTABLE} : {channel:'chrome',headless:true});
  for(const width of [1440,768,767,390,320]){
   for(const kind of ['diary','result'])for(const count of [0,1,3]){
    const page=await browser.newPage({viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(`http://127.0.0.1:${port}/${kind}/${count}`);await page.waitForTimeout(300);
-   const selector=kind==='diary'?'.diary-slider-wrapper':'.results-slider-wrapper';const slider=page.locator(selector);
+   const selector=kind==='diary'?'section[aria-labelledby="related-articles-heading"]' :'.results-slider-wrapper';const slider=page.locator(selector);
    assert.equal(await slider.count(),count?1:0);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${kind}/${count} overflow ${width}`);
-   if(count){
+   if(kind==='diary' && count){
+    assert.equal(await slider.locator('li a').count(),count);
+    assert.equal(await slider.locator('button, .splide, a[tabindex="-1"]').count(),0);
+    const boxes=await slider.locator('li').evaluateAll(items=>items.map(item=>item.getBoundingClientRect().top));
+    assert.equal(new Set(boxes).size,width<768?count:1);
+    if(width===1440||width===390)await slider.screenshot({path:path.join(evidence,`${kind}-${count}-${width}.png`)});
+   }else if(count){
     await slider.scrollIntoViewIfNeeded();
     assert.equal(await slider.locator('.splide__slide').count(),count);
     if(count===1){assert.equal(await slider.locator('button').count(),0);assert.equal(await slider.locator('.splide__slide[aria-hidden="true"]').count(),0);}
@@ -63,8 +69,8 @@ try{
  const page=await browser.newPage({viewport:{width:390,height:900}});await page.goto(`http://127.0.0.1:${port}/`);await page.waitForTimeout(400);
  for(const s of await page.locator('[data-count="1"] .card-slider--static').all()) {assert.equal(await s.locator('button').count(),0);assert.equal(await s.locator('ul').evaluate(e=>getComputedStyle(e).paddingLeft),'0px');}
  assert.equal(await page.locator('[data-count="6"] .splide.is-active').count(),2);checks.push({homepageSingleAndMultiple:true});
- await page.goto(`http://127.0.0.1:${port}/diary/3`);await page.waitForTimeout(300);await page.setViewportSize({width:1440,height:900});await page.locator('.diary-slider-wrapper .splide__slide:last-child a').focus();await page.setViewportSize({width:390,height:900});await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>!document.activeElement.closest('[aria-hidden="true"]')),true);await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(300);assert.equal(await page.locator('.diary-slider-wrapper a[tabindex="-1"]').count(),0);checks.push({resizeFocusRestoration:true});
- await page.getByRole('link',{name:'別ページへ',exact:true}).click();await page.getByRole('heading',{name:'遷移先'}).waitFor();await page.getByRole('link',{name:'関連記事へ戻る'}).click();await page.getByRole('heading',{name:'同じカテゴリーの関連記事'}).waitFor();assert.equal(await page.locator('.diary-slider-wrapper').count(),1);assert.equal(await page.locator('.splide__slide--clone').count(),0);checks.push({navigationRemount:true});await page.close();
- for(const kind of ['diary','result'])for(const count of [1,3]){const p=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:900}});await p.goto(`http://127.0.0.1:${port}/${kind}/${count}`);assert.equal(await p.locator('.splide__slide a').count(),count);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await p.locator('.splide__arrows').isVisible().catch(()=>false),false);checks.push({kind,count,noJS:true});await p.close();}
+ await page.goto(`http://127.0.0.1:${port}/diary/3`);await page.waitForTimeout(300);await page.setViewportSize({width:1440,height:900});await page.locator('section[aria-labelledby="related-articles-heading"] li:last-child a').focus();await page.setViewportSize({width:390,height:900});await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>!document.activeElement.closest('[aria-hidden="true"]')),true);await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(300);assert.equal(await page.locator('section[aria-labelledby="related-articles-heading"] a[tabindex="-1"]').count(),0);checks.push({resizeFocusRestoration:true});
+ await page.getByRole('link',{name:'別ページへ',exact:true}).click();await page.getByRole('heading',{name:'遷移先'}).waitFor();await page.getByRole('link',{name:'関連記事へ戻る'}).click();await page.getByRole('heading',{name:'同じカテゴリーの関連記事'}).waitFor();assert.equal(await page.locator('section[aria-labelledby="related-articles-heading"]').count(),1);assert.equal(await page.locator('.splide__slide--clone').count(),0);checks.push({navigationRemount:true});await page.close();
+ for(const kind of ['diary','result'])for(const count of [1,3]){const p=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:900}});await p.goto(`http://127.0.0.1:${port}/${kind}/${count}`);assert.equal(await p.locator(kind==='diary'?'section[aria-labelledby="related-articles-heading"] li a':'.splide__slide a').count(),count);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await p.locator('.splide__arrows').isVisible().catch(()=>false),false);checks.push({kind,count,noJS:true});await p.close();}
  console.log(JSON.stringify(checks,null,2));await writeFile(path.join(evidence,'checks.json'),JSON.stringify(checks,null,2));
 }finally{await browser?.close();server.kill();await writeFile(path.join(evidence,'server.log'),logs.join(''));console.log('Fixture:',fixture);}

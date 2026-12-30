@@ -1,3 +1,4 @@
+import DiaryArchive from '@/app/_components/DiaryArchive';
 import styles from './page.module.css';
 import { Suspense } from 'react';
 import { getBlogList, getAllCategoryList } from '@/app/_libs/microcms';
@@ -62,7 +63,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   ];
 
   return (
-    <>
+    <DiaryArchive>
       <Breadcrumb items={breadcrumbItems} />
       <section className="inner">
         <div className={styles.intro}>
@@ -79,6 +80,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         </Suspense>
       </section>
       <BreadcrumbListJsonLd items={breadcrumbItems} />
-    </>
+    </DiaryArchive>
   );
 }

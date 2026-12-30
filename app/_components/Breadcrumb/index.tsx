@@ -8,12 +8,13 @@ export type BreadcrumbItem = {
 };
 
 type Props = {
+  compact?: boolean;
   items: BreadcrumbItem[];
 };
 
-export default function Breadcrumb({ items }: Props) {
+export default function Breadcrumb({ items, compact }: Props) {
   return (
-    <nav className={styles.breadcrumb} aria-label="パンくずリスト">
+    <nav className={compact ? `${styles.breadcrumb} ${styles.compact}` : styles.breadcrumb} aria-label="パンくずリスト">
       <div className="inner">
         <ol className={styles.list}>
           {items.map((item, index) => (

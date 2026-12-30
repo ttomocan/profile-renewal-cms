@@ -2,11 +2,12 @@ import type { Category } from '@/app/_libs/microcms';
 import styles from './index.module.css';
 
 type Props = {
+  subtle?: boolean;
   category: Category;
 };
-export default function Category({ category }: Props) {
+export default function Category({ category, subtle }: Props) {
   return (
-    <span className={styles.tag}>
+    <span className={subtle ? `${styles.tag} ${styles.subtle}` : styles.tag}>
       <svg
         className={styles.icon}
         viewBox="0 0 24 24"
