@@ -19,6 +19,15 @@ const nextConfig = {
   experimental: {
     // optimizeCss: true, // critters依存関係のため一時的に無効化
   },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'profile-renewal-cms\\.vercel\\.app' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
+    ];
+  },
   async redirects() {
     return [
       {
